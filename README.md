@@ -1,3 +1,58 @@
+# Learning from Its Own Mistakes: SmolVLA for Toy Blocks Collection
+
+**Group 8, Physical AI, National Yang Ming Chiao Tung University (Fall 2026)**
+
+A simulated Franka arm puts three toy blocks into a storage box. We fine-tune SmolVLA and improve it round by round from its
+own test failures. The final model, **r8**, succeeds in **398 of 400** local test runs (99.5%) and scored **100%** on the
+course's public leaderboard.
+
+![r8 test run: front camera (left) and wrist camera (right)](docs/images/toyblocks_r8.png)
+
+## Models and data on Hugging Face
+
+| What | Link |
+|---|---|
+| **Final model: SmolVLA r8** | [fanii1/smolvla_toyblocks_r8](https://huggingface.co/fanii1/smolvla_toyblocks_r8) |
+| **Final dataset: r8** (827 episodes) | [fanii1/toyblocks_r8](https://huggingface.co/datasets/fanii1/toyblocks_r8) |
+| Earlier datasets | [toyblocks_r7](https://huggingface.co/datasets/fanii1/toyblocks_r7), [toyblocks_r6](https://huggingface.co/datasets/fanii1/toyblocks_r6) |
+| Baselines: ACT, Diffusion Policy, SmolVLA on raw data | [cssam](https://huggingface.co/cssam) |
+| Baseline dataset d1+d2 (581 episodes) | [cssam/toy_blocks_d1_d2_full](https://huggingface.co/datasets/cssam/toy_blocks_d1_d2_full) |
+
+## Results
+
+| Policy | Training data | Local test (runs) | Public leaderboard |
+|---|---|---|---|
+| ACT, 80k steps | d1, 220 raw episodes | 92% (50) | 96% |
+| ACT, 100k steps | d1+d2, 581 raw episodes | 97.3% (150) | 96% |
+| Diffusion Policy, 60k steps | d1+d2, 581 raw episodes | 46% (50) | – |
+| SmolVLA on raw data, 30k steps | d1+d2, 581 raw episodes | 76% (50) | – |
+| π0.5, 5k steps | r8, 827 episodes | 58% (100) | – |
+| SmolVLA r7 | r7, 778 episodes | 98.5% (400) | 98% |
+| **SmolVLA r8** | r8, 827 episodes | **99.5% (400)** | **100%** |
+
+## Our code
+
+| Path | Content |
+|---|---|
+| `my_specs/toy_blocks/` | Coverage specs for the three generalization axes (r8 meets all of them) |
+| `my_tools/generate_*.py`, `collect_*.sh` | Recovery demos, aiming clips and fix-it clips recorded from saved failure states |
+| `my_tools/trim_*.py`, `merge_*.py` | Pause trimming and dataset merging |
+| `my_tools/train_patched.py`, `train_r8.sh` | Training with the action-padding fix |
+| `my_tools/eval_rec.sh`, `paired.py`, `stress_eval.py` | Recorded evaluation, paired comparison, stress test |
+
+Run the final model in the simulator shell (setup: see the course README below):
+
+```bash
+hf download fanii1/smolvla_toyblocks_r8 --local-dir checkpoints/smolvla_toyblocks_r8
+python scripts/rollout.py --task=eval/toy_blocks_collection_eval.py --policy_type=lerobot-smolvla \
+    --policy_checkpoint_path=checkpoints/smolvla_toyblocks_r8 \
+    --device=cuda --enable_cameras --headless --eval_rounds=50 --seed=205
+```
+
+---
+
+*The original course README follows.*
+
 # Robot Learning from Evaluation Feedback
 
 This repository provides a simulation-based learning framework for robot manipulation, covering three pick-and-place tasks. It includes tools for recording demonstrations in Isaac Lab using a provided state machine or keyboard teleoperation, verifying collected datasets, training imitation-learning policies with LeRobot, and evaluating trained policies using a provided rollout script.
