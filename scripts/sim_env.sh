@@ -22,6 +22,15 @@ fi
 # shellcheck disable=SC1091
 source "${_sim_venv}/bin/activate"
 
+# Project-local credentials (HF_TOKEN, WANDB_API_KEY, HF_USER) from the
+# git-ignored .env.local; nothing is written to ~/.cache/huggingface or ~/.netrc.
+if [ -f "${_sim_root}/.env.local" ]; then
+    set -a
+    # shellcheck disable=SC1091
+    source "${_sim_root}/.env.local"
+    set +a
+fi
+
 # Accept the Isaac Sim EULA non-interactively (as in the container).
 export ACCEPT_EULA=Y OMNI_KIT_ACCEPT_EULA=YES PRIVACY_CONSENT=Y
 

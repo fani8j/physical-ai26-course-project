@@ -18,6 +18,15 @@ fi
 
 # shellcheck disable=SC1091
 source "${_gen_root}/.venv/bin/activate"
+
+# Project-local credentials (HF_TOKEN, WANDB_API_KEY, HF_USER) from the
+# git-ignored .env.local; nothing is written to ~/.cache/huggingface or ~/.netrc.
+if [ -f "${_gen_root}/.env.local" ]; then
+    set -a
+    # shellcheck disable=SC1091
+    source "${_gen_root}/.env.local"
+    set +a
+fi
 cd "${_gen_root}"
 echo "General environment active: $(python --version), $(command -v python)"
 unset _gen_root
