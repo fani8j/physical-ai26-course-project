@@ -30,6 +30,12 @@ course's public leaderboard.
 | SmolVLA r7 | r7, 778 episodes | 98.5% (400) | 98% |
 | **SmolVLA r8** | r8, 827 episodes | **99.5% (400)** | **100%** |
 
+Our SmolVLA and π0.5 runs use the official evaluation script (seeds 205–212). The scores on raw data (d1, d1+d2) were measured
+by Samuel Perez on separate seeds.
+
+**Data verification:** the r8 dataset meets our specs on all three axes: 75/75 position cells, 16/16 lighting cells, and 419/408
+episodes by name/colour. r8 succeeds in 562 of 567 runs that start inside this coverage and in 31 of 33 outside it.
+
 ## Our code
 
 | Path | Content |
